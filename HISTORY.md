@@ -1,5 +1,9 @@
 # History
 
+## 1.0.1
+
+* Add `py.typed` marker (PEP 561) so type checkers recognize inline type annotations.
+
 ## 1.0.0
 
 * Migrate Makefile tasks to poethepoet (`poe`).
