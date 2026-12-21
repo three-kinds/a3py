@@ -1,98 +1,97 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = [ "setuptools>=61" ]
+
 [project]
 name = "a3py"
-dynamic = ["version"]
-requires-python = ">= 3.11"
-dependencies = [
-    "ujson>=5.2.0",
-]
-authors = [
-  {name = "three-kinds", email = "3179158552@qq.com"},
-]
 description = "a3py is a python toolkit."
 readme = "README.md"
 license = "MIT"
+authors = [ { name = "three-kinds", email = "3179158552@qq.com" } ]
+requires-python = ">=3.11"
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "Intended Audience :: Developers",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
-    "Topic :: Software Development :: Libraries :: Python Modules",
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-
-[project.urls]
-Homepage = "https://github.com/three-kinds/a3py"
-Source = "https://github.com/three-kinds/a3py"
-
-[build-system]
-requires = ["setuptools>=61.0.0"]
-build-backend = "setuptools.build_meta"
-
-[tool.setuptools.dynamic]
-version = {attr = "a3py.__version__"}
-
-[tool.setuptools.packages.find]
-include = ["a3py*"]
-
-[tool.coverage.run]
-source = ["a3py"]
-parallel = false
-sigterm = false
-
-
-[tool.mypy]
-packages = [
-    "a3py",
-    "tests"
+dynamic = [ "version" ]
+dependencies = [
+  "ujson>=5.2",
 ]
-disable_error_code = [
-]
-
-[tool.ruff]
-src = [
-    "a3py",
-    "tests"
-]
-line-length = 120
+urls.Homepage = "https://github.com/three-kinds/a3py"
+urls.Source = "https://github.com/three-kinds/a3py"
 
 [dependency-groups]
 dev = [
-    "coverage>=7.15.0",
-    "mypy>=2.1.0",
-    "poethepoet>=0.47.1",
-    "ruff>=0.15.20",
-    "types-ujson>=5.10.0.20250822",
+  "coverage>=7.15",
+  "mypy>=2.1",
+  "poethepoet>=0.47.1",
+  "pyproject-fmt>=2.31.6",
+  "ruff>=0.15.20",
+  "types-ujson>=5.10.0.20250822",
 ]
 
-[tool.poe.executor]
-type = "uv"
+[tool.setuptools]
+packages.find.include = [ "a3py*" ]
+dynamic.version = { attr = "a3py.__version__" }
 
-[tool.poe.tasks.lint]
-sequence = [
-    { cmd = "ruff check" },
-    { cmd = "mypy" }
+[tool.ruff]
+line-length = 120
+src = [ "a3py", "tests" ]
+
+[tool.mypy]
+packages = [ "a3py", "tests" ]
+disable_error_code = []
+
+[tool.coverage]
+run.source = [ "a3py" ]
+run.parallel = false
+run.sigterm = false
+
+[tool.poe]
+executor.type = "uv"
+tasks.format.sequence = [ { cmd = "ruff format" }, { cmd = "pyproject-fmt pyproject.toml" } ]
+tasks.format.help = "Format code with ruff, format pyproject.toml"
+tasks.lint.sequence = [ { cmd = "ruff check" }, { cmd = "mypy" } ]
+tasks.lint.help = "Run ruff and mypy checks"
+tasks.coverage.sequence = [
+  "format",
+  "lint",
+  { cmd = "coverage erase" },
+  { cmd = "coverage run --branch -m unittest discover" },
+  { cmd = "coverage html" },
+  { cmd = "python -m webbrowser ./htmlcov/index.html" },
 ]
-
-[tool.poe.tasks.test-py311]
-cmd = "python -m unittest"
-executor = {isolated = true, python = "3.11"}
-
-[tool.poe.tasks.test-py312]
-cmd = "python -m unittest"
-executor = {isolated = true, python = "3.12"}
-
-[tool.poe.tasks.test-py313]
-cmd = "python -m unittest"
-executor = {isolated = true, python = "3.13"}
-
-[tool.poe.tasks.test-py314]
-cmd = "python -m unittest"
-executor = {isolated = true, python = "3.14"}
-
-
-[tool.poe.tasks.test-all]
-sequence = ["test-py311", "test-py312", "test-py313", "test-py314"]
+tasks.coverage.help = "Format, lint, run tests with coverage, and open the HTML report"
+tasks.test-py311.cmd = "python -m unittest"
+tasks.test-py311.executor = { isolated = true, python = "3.11" }
+tasks.test-py311.help = "Run unit tests on Python 3.11"
+tasks.test-py312.cmd = "python -m unittest"
+tasks.test-py312.executor = { isolated = true, python = "3.12" }
+tasks.test-py312.help = "Run unit tests on Python 3.12"
+tasks.test-py313.cmd = "python -m unittest"
+tasks.test-py313.executor = { isolated = true, python = "3.13" }
+tasks.test-py313.help = "Run unit tests on Python 3.13"
+tasks.test-py314.cmd = "python -m unittest"
+tasks.test-py314.executor = { isolated = true, python = "3.14" }
+tasks.test-py314.help = "Run unit tests on Python 3.14"
+tasks.test-all.sequence = [ "test-py311", "test-py312", "test-py313", "test-py314" ]
+tasks.test-all.help = "Run unit tests across all supported Python versions"
+tasks.clean.script = "poethepoet.scripts:rm('build', 'dist', '.egg', '*.egg-info', dry_run=_dry_run)"
+tasks.clean.help = "Remove build artifacts"
+tasks.build.deps = [ "clean" ]
+tasks.build.cmd = "uv build"
+tasks.build.executor = "simple"
+tasks.build.help = "Clean build artifacts and build source and wheel distributions"
+tasks.publish.shell = "source ~/config/env/pypi.sh && uv publish --verbose"
+tasks.publish.interpreter = "bash"
+tasks.publish.executor = "simple"
+tasks.publish.help = "Publish built distributions to PyPI"
