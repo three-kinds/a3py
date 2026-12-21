@@ -10,7 +10,7 @@ license = "MIT"
 authors = [ { name = "three-kinds", email = "3179158552@qq.com" } ]
 requires-python = ">=3.11"
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python",
