@@ -1,13 +1,15 @@
-# -*- coding: utf-8 -*-
 import re
+
+_ACRONYM_BOUNDARY_RE = re.compile(r"([A-Z]+)([A-Z][a-z])")
+_WORD_BOUNDARY_RE = re.compile(r"([a-z0-9])([A-Z])")
 
 
 def snake2camel(snake: str) -> str:
-    word_list = list()
-    for word in snake.split("_"):
-        word_list.append(word.capitalize())
-    return "".join(word_list)
+    """Convert a snake_case string to CamelCase, preserving inner capitalization."""
+    return "".join(word[:1].upper() + word[1:] for word in snake.split("_") if word)
 
 
 def camel2snake(camel: str) -> str:
-    return re.sub(r"(?<!^)(?=[A-Z])", "_", camel).lower()
+    """Convert a CamelCase string to snake_case, keeping acronyms as single words."""
+    snake = _ACRONYM_BOUNDARY_RE.sub(r"\1_\2", camel)
+    return _WORD_BOUNDARY_RE.sub(r"\1_\2", snake).lower()

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import unittest
 from datetime import date, datetime, timedelta
 
@@ -38,6 +37,12 @@ class T(unittest.TestCase):
         for day in dt.date_range(first_date, last_date):
             self.assertEqual(day, first_date + timedelta(days=i))
             i += 1
+        self.assertEqual(i, 5)
+
+    def test__date_range__edge_cases(self):
+        single_day = date(2020, 1, 1)
+        self.assertEqual(list(dt.date_range(single_day, single_day)), [single_day])
+        self.assertEqual(list(dt.date_range(date(2020, 1, 5), single_day)), [])
 
     def test__date_range_reversed(self):
         first_date = date(2020, 1, 1)
@@ -46,6 +51,12 @@ class T(unittest.TestCase):
         for day in dt.date_range_reversed(first_date=first_date, last_date=last_date):
             self.assertEqual(day, last_date - timedelta(days=i))
             i += 1
+        self.assertEqual(i, 5)
+
+    def test__date_range_reversed__edge_cases(self):
+        single_day = date(2020, 1, 1)
+        self.assertEqual(list(dt.date_range_reversed(single_day, single_day)), [single_day])
+        self.assertEqual(list(dt.date_range_reversed(single_day, date(2020, 1, 5))), [])
 
     def test__build_first_datetime(self):
         self.assertEqual(

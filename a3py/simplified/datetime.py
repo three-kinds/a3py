@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
-from copy import deepcopy
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Iterator
 
 STANDARD_DATETIME_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -24,10 +22,10 @@ def str2date(str_date: str, str_format: str = STANDARD_DATE_FORMAT) -> date:
 
 
 def date2datetime(target_date: date) -> datetime:
-    return datetime(year=target_date.year, month=target_date.month, day=target_date.day)
+    return datetime.combine(target_date, time.min)
 
 
-def timestamp2datetime(timestamp: int) -> datetime:
+def timestamp2datetime(timestamp: int | float) -> datetime:
     return datetime.fromtimestamp(timestamp)
 
 
@@ -36,14 +34,16 @@ def datetime2timestamp(target_datetime: datetime) -> int:
 
 
 def date_range(first_date: date, last_date: date) -> Iterator[date]:
-    current_date = deepcopy(first_date)
+    """Yield dates from first_date to last_date (inclusive) in ascending order."""
+    current_date = first_date
     while current_date <= last_date:
         yield current_date
         current_date += timedelta(days=1)
 
 
 def date_range_reversed(last_date: date, first_date: date) -> Iterator[date]:
-    current_date = deepcopy(last_date)
+    """Yield dates from last_date down to first_date (inclusive) in descending order."""
+    current_date = last_date
     while current_date >= first_date:
         yield current_date
         current_date -= timedelta(days=1)
@@ -53,11 +53,11 @@ def build_first_datetime(day: date | None = None) -> datetime:
     if day is None:
         day = date.today()
 
-    return datetime.combine(day, datetime.min.time())
+    return datetime.combine(day, time.min)
 
 
-def build_last_datetime(day: date | None = None):
+def build_last_datetime(day: date | None = None) -> datetime:
     if day is None:
         day = date.today()
 
-    return datetime.combine(day, datetime.max.time())
+    return datetime.combine(day, time.max)
