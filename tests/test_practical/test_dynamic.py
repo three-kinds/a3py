@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import unittest
 
 from a3py.practical import dynamic
@@ -29,6 +28,14 @@ class T(unittest.TestCase):
         self.assertTrue(Bird in another_animal_class_list)
         self.assertTrue(Eagle in another_animal_class_list)
 
+    def test__find_all_subclasses__deduplicates_aliases(self):
+        module = type(test_dynamic)("fake_module")
+        module.Animal = Animal
+        module.Dog = Dog
+        module.DogAlias = Dog
+
+        self.assertEqual(dynamic.find_all_subclasses(module, Animal), [Dog])
+
     def test__import_string(self):
         klass = dynamic.import_string("tests.test_practical.dynamic.Animal")
         self.assertTrue(klass is Animal)
@@ -38,3 +45,7 @@ class T(unittest.TestCase):
 
         with self.assertRaises(ImportError):
             dynamic.import_string("tests.test_practical.dynamic.WangZai")
+
+        for invalid_path in (".Animal", "Animal.", ""):
+            with self.subTest(invalid_path=invalid_path), self.assertRaises(ImportError):
+                dynamic.import_string(invalid_path)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import unittest
 
 from a3py.simplified import hashlib
@@ -29,3 +28,8 @@ class T(unittest.TestCase):
             "ba3253876aed6bc22d4a6ff"
             "53d8406c6ad864195ed144ab5c87621b6c233b548baeae6956df346ec8c17f5ea10f35ee3cbc514797ed7ddd3145464e2a0bab413",
         )
+
+    def test__hash_unicode_and_empty(self):
+        self.assertEqual(hashlib.hash_md5(""), "d41d8cd98f00b204e9800998ecf8427e")
+        self.assertEqual(hashlib.hash_md5("中文"), hashlib.hash_md5("中文"))
+        self.assertNotEqual(hashlib.hash_md5("中文"), hashlib.hash_md5("中文 "))

@@ -1,8 +1,13 @@
-# -*- coding: utf-8 -*-
 import hashlib
+from typing import Protocol
 
 
-def _hash_method(instance, raw: str) -> str:
+class _Hash(Protocol):
+    def update(self, data: bytes, /) -> None: ...
+    def hexdigest(self) -> str: ...
+
+
+def _hash_method(instance: _Hash, raw: str) -> str:
     instance.update(raw.encode("utf-8"))
     return instance.hexdigest()
 

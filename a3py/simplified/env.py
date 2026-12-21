@@ -1,35 +1,32 @@
-# -*- coding: utf-8 -*-
 import os
-from typing import Optional
+
+_TRUE_VALUES = frozenset({"true", "t", "1", "yes", "y", "on"})
 
 
-def get_str(key: str, default: str | None = None) -> Optional[str]:
-    v: Optional[str] = os.getenv(key, None)
-    if v in ("None",):
-        v = None
-
-    if v is None and default is not None:
-        v = default
-    return v
+def get_str(key: str, default: str | None = None) -> str | None:
+    v = os.getenv(key)
+    if v == "None":
+        return default
+    return v if v is not None else default
 
 
-def get_int(key: str, default: int | None = None) -> Optional[int]:
+def get_int(key: str, default: int | None = None) -> int | None:
     v = get_str(key)
     if v is None:
         return default
 
     try:
         return int(v)
-    except (TypeError, ValueError):
+    except ValueError:
         return default
 
 
-def get_bool(key: str, default: Optional[bool] = None) -> Optional[bool]:
+def get_bool(key: str, default: bool | None = None) -> bool | None:
     v = get_str(key)
     if v is None:
         return default
 
-    if v in ("True", "true", "t", "1"):
-        return True
-    else:
-        return False
+    normalized = v.strip().lower()
+    if not normalized:
+        return default
+    return normalized in _TRUE_VALUES
